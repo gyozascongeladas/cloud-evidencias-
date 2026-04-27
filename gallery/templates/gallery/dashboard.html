@@ -1,0 +1,88 @@
+{% extends 'gallery/base.html' %}
+
+{% block title %}Dashboard - PhotoCloud{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div class="dashboard-info">
+        <h2>Tus Imágenes</h2>
+        <p>Sube, organiza y visualiza tu contenido personal.</p>
+    </div>
+    
+    <div class="upload-section glass-panel">
+        <form method="post" enctype="multipart/form-data" class="upload-form">
+            {% csrf_token %}
+            <div class="file-upload-wrapper">
+                {{ form.image }}
+            </div>
+            <button type="submit" class="btn btn-primary">Subir Imagen</button>
+        </form>
+    </div>
+</div>
+
+<div class="gallery-section">
+    {% if images %}
+        <div class="carousel-container">
+            <button class="carousel-btn prev-btn" id="prevBtn">&lt;</button>
+            <div class="carousel-track" id="carouselTrack">
+                {% for img in images %}
+                <div class="carousel-slide">
+                    <img src="{{ img.image.url }}" alt="Imagen de {{ user.username }}">
+                    <div class="slide-caption">Subida el {{ img.uploaded_at|date:"d M Y" }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            <button class="carousel-btn next-btn" id="nextBtn">&gt;</button>
+        </div>
+        
+        <div class="carousel-indicators" id="carouselIndicators">
+            {% for img in images %}
+            <span class="indicator {% if forloop.first %}active{% endif %}" data-index="{{ forloop.counter0 }}"></span>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📷</div>
+            <h3>No tienes imágenes aún</h3>
+            <p>Utiliza el formulario de arriba para subir tu primera foto.</p>
+        </div>
+    {% endif %}
+</div>
+
+{% if images %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const track = document.getElementById('carouselTrack');
+        const slides = Array.from(track.children);
+        const nextButton = document.getElementById('nextBtn');
+        const prevButton = document.getElementById('prevBtn');
+        const indicators = Array.from(document.getElementById('carouselIndicators').children);
+        
+        let currentIndex = 0;
+        
+        function updateCarousel(index) {
+            track.style.transform = `translateX(-${index * 100}%)`;
+            indicators.forEach(ind => ind.classList.remove('active'));
+            indicators[index].classList.add('active');
+        }
+        
+        nextButton.addEventListener('click', () => {
+            currentIndex = (currentIndex + 1) % slides.length;
+            updateCarousel(currentIndex);
+        });
+        
+        prevButton.addEventListener('click', () => {
+            currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+            updateCarousel(currentIndex);
+        });
+        
+        indicators.forEach((indicator, index) => {
+            indicator.addEventListener('click', () => {
+                currentIndex = index;
+                updateCarousel(currentIndex);
+            });
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}
