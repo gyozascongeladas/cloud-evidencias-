@@ -41,5 +41,14 @@
         {% block content %}
         {% endblock %}
     </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p>Arquitectura On-Premise y On-Cloud - P1-C2</p>
+            <p>Otoño 2026</p>
+            <p>Hostname: {{ server_hostname|default:"Desconocido" }}</p>
+            <p>IP Privada: {{ server_ip|default:"Desconocida" }}</p>
+        </div>
+    </footer>
 </body>
 </html>
